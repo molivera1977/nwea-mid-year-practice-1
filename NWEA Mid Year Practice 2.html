@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4th Grade NWEA Prep V3.1</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --card-bg: #ffffff;
+            --selected: #d6eaf8;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f7ff;
+            background-image: linear-gradient(135deg, #e6f1ff 0%, #edfffa 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(50, 50, 93, 0.1), 0 5px 15px rgba(0, 0, 0, 0.07);
+            text-align: center;
+        }
+
+        h1 { color: #2c3e50; margin-bottom: 30px; }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .level-card {
+            padding: 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid #eee;
+            background: white;
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+
+        .lvl-1 { border-top: 5px solid #f1c40f; }
+        .lvl-2 { border-top: 5px solid #3498db; }
+        .lvl-3 { border-top: 5px solid #9b59b6; }
+
+        .level-title { font-size: 1.5em; font-weight: bold; margin-bottom: 10px; display: block; color: #2c3e50; }
+        .level-desc { font-size: 0.9em; color: #666; }
+
+        .quiz-container { display: none; text-align: left; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .visual-container {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #fdfdfd;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            display: none;
+        }
+        
+        .visual-container svg {
+            max-width: 100%;
+            height: auto;
+            max-height: 200px;
+        }
+
+        .visual-emoji {
+            font-size: 4em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            color: #34495e;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .option-btn:hover:not(.disabled) { background-color: #f8f9fa; border-color: #bdc3c7; }
+        
+        .option-btn.selected {
+            background-color: var(--selected);
+            border-color: var(--primary);
+            font-weight: bold;
+        }
+
+        .option-btn.correct { background-color: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.incorrect { background-color: #f8d7da; border-color: var(--danger); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; }
+
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            color: white;
+            transition: background 0.2s, transform 0.1s;
+        }
+        
+        .btn:active { transform: scale(0.98); }
+        .btn-home { background-color: #95a5a6; }
+        .btn-submit { background-color: var(--primary); display: none; }
+        .btn-submit:hover { background-color: #357abd; }
+        .btn-next { background-color: var(--success); display: none; }
+        .btn-next:hover { background-color: #27ae60; }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            background: #f8fbff;
+            color: #2c3e50;
+            display: none;
+            border-left: 5px solid var(--primary);
+        }
+
+        .explanation-text {
+            margin-top: 10px;
+            font-style: italic;
+            color: #555;
+        }
+
+        .results-container { display: none; }
+        .score-display { font-size: 4em; color: var(--primary); font-weight: bold; margin: 20px 0; }
+        .percent-display { font-size: 2em; color: #7f8c8d; margin-bottom: 20px; }
+        
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .question-text { font-size: 1.1em; }
+            .controls { flex-direction: column; gap: 10px; }
+            .btn { width: 100%; }
+            .btn-home { order: 2; }
+            .btn-submit, .btn-next { order: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="main-menu">
+    <h1>4th Grade Math Review</h1>
+    <p>Select your group to begin the 20-question challenge.</p>
+    
+    <div class="menu-grid">
+        <div class="level-card lvl-1" onclick="startQuiz(1)">
+            <span class="level-title">Foundation</span>
+            <span class="level-desc">Place Value, Addition & Basic Facts</span>
+        </div>
+        <div class="level-card lvl-2" onclick="startQuiz(2)">
+            <span class="level-title">Core Skills</span>
+            <span class="level-desc">Fractions, Multiplication & Division</span>
+        </div>
+        <div class="level-card lvl-3" onclick="startQuiz(3)">
+            <span class="level-title">Challenge</span>
+            <span class="level-desc">Multi-Step Problems & Logic</span>
+        </div>
+    </div>
+</div>
+
+<div class="container quiz-container" id="quiz-interface">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="question-header">
+        <span style="float: right; color: #7f8c8d;" id="q-counter">1/20</span>
+    </div>
+    
+    <div class="visual-container" id="visual-area"></div>
+
+    <div class="question-text" id="question-text">Question goes here...</div>
+    
+    <div class="options-grid" id="options-area"></div>
+
+    <div class="feedback" id="feedback-area">
+        <div id="feedback-title" style="font-weight: bold; font-size: 1.1em;"></div>
+        <div id="feedback-explanation" class="explanation-text"></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn btn-home" onclick="goHome()">Exit</button>
+        <button class="btn btn-submit" id="submit-btn" onclick="submitAnswer()">Submit Answer</button>
+        <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">Next Question &rarr;</button>
+    </div>
+</div>
+
+<div class="container results-container" id="results-screen">
+    <h1>Review Complete!</h1>
+    <div class="score-display" id="final-score">0/20</div>
+    <div class="percent-display" id="final-percent">0%</div>
+    <p id="score-message"></p>
+    <br>
+    <button class="btn btn-home" style="background-color: var(--primary);" onclick="goHome()">Back to Menu</button>
+</div>
+
+<script>
+    // --- VISUALS LIBRARY ---
+    const visuals = {
+        // Shapes
+        trapezoid: `<svg width="200" height="120" viewBox="0 0 200 120"><path d="M50 100 L150 100 L180 20 L20 20 Z" fill="#3498db" stroke="#2980b9" stroke-width="3"/></svg>`,
+        rectangle: `<svg width="200" height="120" viewBox="0 0 200 120"><rect x="20" y="20" width="160" height="80" fill="#2ecc71" stroke="#27ae60" stroke-width="3"/></svg>`,
+        triangle: `<svg width="200" height="150" viewBox="0 0 200 150"><path d="M100 20 L180 130 L20 130 Z" fill="#e74c3c" stroke="#c0392b" stroke-width="3"/></svg>`,
+        square: `<svg width="150" height="150" viewBox="0 0 150 150"><rect x="25" y="25" width="100" height="100" fill="#f1c40f" stroke="#f39c12" stroke-width="3"/></svg>`,
+        
+        // Angles
+        obtuse: `<svg width="200" height="120" viewBox="0 0 200 120"><line x1="100" y1="100" x2="180" y2="100" stroke="black" stroke-width="3"/><line x1="100" y1="100" x2="30" y2="30" stroke="black" stroke-width="3"/><path d="M130 100 A 30 30 0 0 0 85 85" fill="none" stroke="red" stroke-dasharray="5,5"/></svg>`,
+        right: `<svg width="150" height="150" viewBox="0 0 150 150"><line x1="40" y1="110" x2="110" y2="110" stroke="black" stroke-width="3"/><line x1="40" y1="110" x2="40" y2="40" stroke="black" stroke-width="3"/><rect x="40" y="90" width="20" height="20" fill="none" stroke="red"/></svg>`,
+        parallel: `<svg width="200" height="100" viewBox="0 0 200 100"><line x1="20" y1="30" x2="180" y2="30" stroke="#333" stroke-width="4"/><line x1="20" y1="70" x2="180" y2="70" stroke="#333" stroke-width="4"/></svg>`,
+
+        // Data / Objects
+        clock_3: `<svg width="120" height="120" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" stroke="black" stroke-width="2" fill="white"/><line x1="50" y1="50" x2="50" y2="15" stroke="black" stroke-width="3"/><line x1="50" y1="50" x2="80" y2="50" stroke="black" stroke-width="3"/></svg>`,
+        
+        // Emojis for Word Problems
+        apples: `<div class="visual-emoji">🍎 🍏 🍎</div>`,
+        books: `<div class="visual-emoji">📚 📖 📚</div>`,
+        money: `<div class="visual-emoji">💵 💰 💵</div>`,
+        pizza: `<div class="visual-emoji">🍕 🍕 🍕</div>`,
+        butterfly: `<div class="visual-emoji">🦋</div>`
+    };
+
+    // --- QUESTION BANKS ---
+    
+    // Level 1: Foundation
+    const questionsLvl1 = [
+        { q: "What is the value of the 5 in the number 352?", options: ["5", "50", "500", "5,000"], a: 1, exp: "The 5 is in the tens place. 5 tens is equal to 50." },
+        // FIXED QUESTION BELOW
+        { q: "What is the name of this shape?", options: ["Square", "Rectangle", "Circle", "Triangle"], a: 0, img: visuals.square, exp: "A square has 4 equal sides and 4 right angles." },
+        { q: "Sarah has 15 apples. She eats 3 and gives 5 to a friend. How many are left?", options: ["7", "8", "12", "10"], a: 0, img: visuals.apples, exp: "Start with 15. Subtract 3 (12 left). Subtract 5 (7 left)." },
+        { q: "Solve: 400 - 132", options: ["268", "368", "332", "278"], a: 0, exp: "You must regroup across zeros. 400 becomes 3 hundreds, 9 tens, and 10 ones." },
+        { q: "What time is shown on the clock?", options: ["12:03", "3:00", "3:12", "12:30"], a: 1, img: visuals.clock_3, exp: "The little hand is on the 3 and the big hand is on the 12." },
+        { q: "Which equation shows the Commutative Property?", options: ["5 + 0 = 5", "3 x 4 = 4 x 3", "2 x (3 x 4) = (2 x 3) x 4", "7 x 1 = 7"], a: 1, exp: "Commutative means you can swap the order of numbers." },
+        { q: "What is 6 x 7?", options: ["48", "36", "42", "49"], a: 2, exp: "Memorize your facts! 6 groups of 7 equals 42." },
+        { q: "Round 463 to the nearest ten.", options: ["400", "500", "460", "470"], a: 2, exp: "Look at the ones place (3). Since 3 < 5, round down to 460." },
+        { q: "Which number is 100 less than 2,450?", options: ["2,350", "2,550", "1,450", "2,440"], a: 0, exp: "Take 1 away from the hundreds place." },
+        { q: "Which symbol makes this true? 4,502 ___ 4,520", options: [">", "<", "=", "+"], a: 1, exp: "Compare the tens place. 0 < 2." },
+        { q: "There are 24 students. They sit in groups of 4. How many groups?", options: ["4", "5", "6", "8"], a: 2, exp: "24 divided by 4 equals 6." },
+        { q: "Solve: 53 + 29", options: ["82", "72", "81", "92"], a: 0, exp: "3+9=12 (carry 1). 1+5+2=8. Answer 82." },
+        { q: "Which digit is in the thousands place in 45,678?", options: ["4", "5", "6", "7"], a: 1, exp: "The 5 is in the thousands place." },
+        { q: "What is 8 x 4?", options: ["36", "32", "24", "28"], a: 1, exp: "Double 8 is 16, double 16 is 32." },
+        { q: "Which shape has 4 sides and 4 corners?", options: ["Triangle", "Rectangle", "Circle", "Pentagon"], a: 1, img: visuals.rectangle, exp: "A rectangle has 4 sides and 4 corners." },
+        { q: "Which number is an odd number?", options: ["24", "32", "45", "50"], a: 2, exp: "Odd numbers end in 1, 3, 5, 7, 9." },
+        { q: "Complete the pattern: 5, 10, 15, 20, ___", options: ["21", "25", "30", "35"], a: 1, exp: "Add 5 each time." },
+        { q: "What is the perimeter of a square with side length 5?", options: ["10", "15", "20", "25"], a: 2, img: visuals.square, exp: "5 + 5 + 5 + 5 = 20." },
+        { q: "Multiply: 9 x 9", options: ["81", "72", "99", "18"], a: 0, exp: "9 x 9 = 81." },
+        { q: "How many cm in 3 meters?", options: ["30", "300", "3000", "3"], a: 1, exp: "1 m = 100 cm. 3 x 100 = 300." }
+    ];
+
+    // Level 2: Core Skills
+    const questionsLvl2 = [
+        { q: "What is the name of this shape?", options: ["Square", "Trapezoid", "Rectangle", "Circle"], a: 1, img: visuals.trapezoid, exp: "A trapezoid has exactly one pair of parallel sides." },
+        { q: "Solve: 24 x 15", options: ["360", "240", "120", "350"], a: 0, exp: "24 x 10 = 240. 24 x 5 = 120. 240 + 120 = 360." },
+        { q: "Which fraction is equivalent to 2/3?", options: ["3/4", "4/6", "5/8", "2/6"], a: 1, img: visuals.pizza, exp: "If you cut 2/3 of a pizza into smaller slices, you get 4/6." },
+        { q: "Solve: 145 ÷ 5", options: ["25", "29", "31", "21"], a: 1, exp: "5 into 145 is 29." },
+        // FIXED QUESTION BELOW
+        { q: "What kind of lines are these?", options: ["Parallel", "Perpendicular", "Intersecting", "Skew"], a: 0, img: visuals.parallel, exp: "Parallel lines never cross, like train tracks." },
+        { q: "Compare: 3/8 ___ 3/4", options: ["<", ">", "=", "x"], a: 0, exp: "Eighths are smaller pieces than fourths." },
+        { q: "Solve: 3,456 + 2,987", options: ["6,443", "6,333", "5,443", "6,433"], a: 0, exp: "Line them up and add." },
+        { q: "Select the prime number.", options: ["9", "15", "17", "21"], a: 2, exp: "17 has only two factors: 1 and 17." },
+        { q: "Convert 3/10 to a decimal.", options: ["0.03", "0.3", "3.0", "0.33"], a: 1, exp: "3 tenths is 0.3." },
+        // FIXED QUESTION BELOW
+        { q: "Classify the angle shown in the picture.", options: ["Acute", "Obtuse", "Right", "Straight"], a: 1, img: visuals.obtuse, exp: "Obtuse is greater than 90 degrees (wide open)." },
+        { q: "Solve: 45 x 32", options: ["1,440", "1,350", "1,200", "1,540"], a: 0, exp: "Using partial products: 40x30, 40x2, 5x30, 5x2." },
+        { q: "Find the remainder: 25 ÷ 4", options: ["1", "2", "3", "0"], a: 0, exp: "4 x 6 = 24. 25 - 24 = 1." },
+        { q: "Solve: 2/5 + 1/5", options: ["3/10", "2/25", "3/5", "1/5"], a: 2, exp: "Keep the denominator (5). Add numerators 2+1." },
+        { q: "What is 4 times as many as 8?", options: ["12", "32", "24", "4"], a: 1, exp: "Multiplication comparison: 4 x 8." },
+        { q: "How many lines of symmetry does a butterfly have?", options: ["0", "1", "2", "4"], a: 1, img: visuals.butterfly, exp: "You can fold it in half vertically." },
+        { q: "Subtract: 5/8 - 2/8", options: ["3/0", "3/8", "7/8", "3/16"], a: 1, exp: "5 - 2 = 3. Keep the 8." },
+        { q: "How many degrees in a right angle?", options: ["45", "90", "180", "360"], a: 1, img: visuals.right, exp: "A right angle is exactly 90 degrees." },
+        { q: "Which lines intersect at 90 degrees?", options: ["Perpendicular", "Parallel", "Intersecting", "Rays"], a: 0, exp: "Perpendicular lines form right angles." },
+        { q: "Write 0.75 as a fraction.", options: ["7/5", "3/4", "1/2", "75/10"], a: 1, exp: "0.75 is three quarters." },
+        { q: "Solve: 4,005 - 1,236", options: ["2,769", "3,231", "2,879", "3,869"], a: 0, exp: "Regroup across zeros." }
+    ];
+
+    // Level 3: Challenge
+    const questionsLvl3 = [
+        { q: "Area = 120. Width = 8. What is the length?", options: ["12", "15", "10", "20"], a: 1, img: visuals.rectangle, exp: "120 divided by 8 is 15." },
+        { q: "Tom has $20. He buys 3 books for $4.50 each. Change?", options: ["$6.50", "$7.50", "$13.50", "$5.50"], a: 0, img: visuals.money, exp: "Cost: 13.50. 20 - 13.50 = 6.50." },
+        { q: "Solve: 2/3 + 1/6", options: ["3/9", "3/6", "5/6", "4/6"], a: 2, exp: "Change 2/3 to 4/6. Then 4/6 + 1/6 = 5/6." },
+        { q: "Which number is composite?", options: ["2", "13", "29", "51"], a: 3, exp: "51 is 3 x 17." },
+        { q: "Convert 8.5 meters to cm.", options: ["85", "850", "8500", "0.85"], a: 1, exp: "Multiply by 100." },
+        { q: "If 5 x A = 135, what is A?", options: ["25", "27", "23", "35"], a: 1, exp: "135 divided by 5 is 27." },
+        { q: "Which fraction is largest?", options: ["1/2", "3/5", "3/8", "4/10"], a: 1, exp: "3/5 is 0.6. 1/2 is 0.5." },
+        { q: "Movie starts 3:45, lasts 2h 20m. End time?", options: ["5:45", "6:05", "5:25", "6:25"], a: 1, img: visuals.clock_3, exp: "3:45 + 2h = 5:45. +15m = 6:00. +5m = 6:05." },
+        { q: "Solve: 352 x 24", options: ["8,448", "7,348", "8,348", "9,128"], a: 0, exp: "Long multiplication." },
+        { q: "Calculate: (12 + 8) ÷ 4 + 5", options: ["10", "9", "25", "11"], a: 0, exp: "PEMDAS: 20 / 4 = 5. 5 + 5 = 10." },
+        { q: "Degrees in a straight angle?", options: ["90", "180", "270", "360"], a: 1, exp: "A straight line is 180 degrees." },
+        { q: "Write 4 and 3/100 as decimal.", options: ["4.3", "4.03", "4.003", "0.43"], a: 1, exp: "Hundredths place is second to right." },
+        { q: "Perimeter of Rect (Area=24, Width=4)?", options: ["20", "24", "6", "10"], a: 0, img: visuals.rectangle, exp: "Length is 6. P = 6+6+4+4 = 20." },
+        { q: "Which statement is FALSE?", options: ["All squares are rectangles", "All rhombuses are squares", "Squares are parallelograms", "Rectangles are parallelograms"], a: 1, exp: "A rhombus doesn't need 90 degree angles." },
+        { q: "Solve: 5/12 + 1/4", options: ["6/16", "2/3", "8/12", "1/2"], a: 1, exp: "1/4 is 3/12. 5/12+3/12=8/12=2/3." },
+        { q: "Angle X + 35 = 90. What is X?", options: ["145", "55", "65", "45"], a: 1, img: visuals.right, exp: "90 - 35 = 55." },
+        { q: "mL in 4.5 Liters?", options: ["450", "4500", "45", "45000"], a: 1, exp: "Multiply by 1000." },
+        { q: "Mixed number for 15/4?", options: ["3 1/4", "3 3/4", "4 1/4", "3 2/4"], a: 1, exp: "15 div 4 is 3 r3." },
+        { q: "1/10 of 3,000?", options: ["30", "300", "3", "30000"], a: 1, exp: "Drop one zero." },
+        { q: "Solve: 12.5 - 3.8", options: ["9.7", "8.7", "9.3", "8.3"], a: 1, exp: "Borrow from the 2." }
+    ];
+
+    // --- GAME LOGIC ---
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+
+    function startQuiz(level) {
+        if(level === 1) currentQuestions = [...questionsLvl1];
+        if(level === 2) currentQuestions = [...questionsLvl2];
+        if(level === 3) currentQuestions = [...questionsLvl3];
+
+        currentQuestions.sort(() => Math.random() - 0.5);
+
+        currentIndex = 0;
+        score = 0;
+        
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('results-screen').style.display = 'none';
+        document.getElementById('quiz-interface').style.display = 'block';
+        
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const qData = currentQuestions[currentIndex];
+        selectedOptionIndex = null;
+        
+        document.getElementById('question-text').innerText = qData.q;
+        document.getElementById('q-counter').innerText = `${currentIndex + 1}/20`;
+        
+        const percent = ((currentIndex) / 20) * 100;
+        document.getElementById('progress').style.width = `${percent}%`;
+
+        // HANDLE IMAGE
+        const visualArea = document.getElementById('visual-area');
+        if (qData.img) {
+            visualArea.style.display = 'block';
+            visualArea.innerHTML = qData.img;
+        } else {
+            visualArea.style.display = 'none';
+        }
+
+        const optionsArea = document.getElementById('options-area');
+        optionsArea.innerHTML = '';
+        document.getElementById('feedback-area').style.display = 'none';
+        document.getElementById('submit-btn').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+
+        qData.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => selectOption(index, btn);
+            optionsArea.appendChild(btn);
+        });
+    }
+
+    function selectOption(index, btnElement) {
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.classList.remove('selected'));
+        
+        btnElement.classList.add('selected');
+        selectedOptionIndex = index;
+        document.getElementById('submit-btn').style.display = 'block';
+    }
+
+    function submitAnswer() {
+        const qData = currentQuestions[currentIndex];
+        const correctIndex = qData.a;
+        const allBtns = document.querySelectorAll('.option-btn');
+        
+        allBtns.forEach(b => b.classList.add('disabled'));
+        
+        const feedback = document.getElementById('feedback-area');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackExp = document.getElementById('feedback-explanation');
+        
+        feedback.style.display = 'block';
+
+        if(selectedOptionIndex === correctIndex) {
+            allBtns[selectedOptionIndex].classList.add('correct');
+            allBtns[selectedOptionIndex].classList.remove('selected');
+            
+            feedbackTitle.innerText = "Correct!";
+            feedbackTitle.style.color = "#155724";
+            feedback.style.backgroundColor = "#d4edda";
+            feedback.style.borderLeftColor = "#2ecc71";
+            score++;
+        } else {
+            allBtns[selectedOptionIndex].classList.add('incorrect');
+            allBtns[selectedOptionIndex].classList.remove('selected');
+            allBtns[correctIndex].classList.add('correct');
+            
+            feedbackTitle.innerText = "Not quite.";
+            feedbackTitle.style.color = "#721c24";
+            feedback.style.backgroundColor = "#f8d7da";
+            feedback.style.borderLeftColor = "#e74c3c";
+        }
+
+        feedbackExp.innerText = qData.exp;
+        document.getElementById('submit-btn').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        if(currentIndex < 20) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-interface').style.display = 'none';
+        document.getElementById('results-screen').style.display = 'block';
+        
+        const finalScoreDisplay = document.getElementById('final-score');
+        finalScoreDisplay.innerText = `${score}/20`;
+        
+        const percentage = Math.round((score / 20) * 100);
+        document.getElementById('final-percent').innerText = `${percentage}%`;
+        
+        const msg = document.getElementById('score-message');
+        
+        if(percentage >= 80) msg.innerText = "Fantastic! You are ready for the test.";
+        else if(percentage >= 50) msg.innerText = "Good effort! Review the explanations.";
+        else msg.innerText = "Keep practicing! You can do this.";
+    }
+
+    function goHome() {
+        document.getElementById('quiz-interface').style.display = 'none';
+        document.getElementById('results-screen').style.display = 'none';
+        document.getElementById('main-menu').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
