@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>4th Grade NWEA Prep V3.1</title>
+    <title>4th Grade NWEA Prep V3.2</title>
     <style>
         :root {
             --primary: #4a90e2;
@@ -18,11 +18,15 @@
             background-color: #f0f7ff;
             background-image: linear-gradient(135deg, #e6f1ff 0%, #edfffa 100%);
             margin: 0;
-            padding: 20px;
+            
+            /* --- UPDATED LAYOUT SETTINGS --- */
+            /* This moves the box up! */
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start; /* Changed from 'center' to 'flex-start' */
+            padding: 50px 20px;      /* Added more top padding (50px) */
             min-height: 100vh;
+            box-sizing: border-box;  /* Ensures padding doesn't break scroll */
         }
 
         .container {
